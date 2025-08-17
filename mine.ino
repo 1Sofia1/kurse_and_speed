@@ -1,5 +1,5 @@
 #include <math.h> 
-
+//Теперь через ф-ю
 float Plane_Kurse, Plane_Speed,Plane_Kurse_rad;
 float Wind_Kurse, Wind_Speed,Wind_Kurse_rad;
 
