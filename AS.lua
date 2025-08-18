@@ -1,48 +1,49 @@
   
 -- Объявление переменных
---print("Введите курс самолета:  ")
+
 local Plane_curse = io.read("*n")
 local Plane_curse_rad = math.rad(Plane_curse)
---print("Введите курс ветра:  ")
+
 local Wind_curse = io.read("*n")
 local Wind_curse_rad = math.rad(Wind_curse)
 
---print("Введите скорость самолета:  ")
 local Plane_speed = io.read("*n")
---print("Введите скорость ветра:  ")
 local Wind_speed = io.read("*n")
 
 
-
---[[ Объявление переменных
-local Plane_curse = 90
-local Plane_curse_rad = math.rad(Plane_curse)
-
-local Wind_curse = 120
-local Wind_curse_rad = math.rad(Wind_curse)
-
-local Plane_speed = 140
-local Wind_speed = 30]]
-
--- Угол ветра
-local Angle_wind = Wind_curse - Plane_curse
-
--- Оптимальный угол ветра =ЕСЛИ(J3>0;ЕСЛИ(J3>180;360-J3;J3);ЕСЛИ(ABS(J3)>180;-360-J3;J3))
-if Angle_wind > 0 then
-    if Angle_wind > 180 then
-	Angle_wind = 360-Angle_wind
-	end
-else 
-    if math.abs(Angle_wind) > 180 then
-	Angle_wind = -360-Angle_wind
-	end
+-- разложение на X Y Z
+function vector(Kurse)--work with normalize vector
+	local Kurse_rad = math.rad(Kurse)
+	local X_vector = math.sin(Kurse_rad)
+	local Y_vector = math.cos(Kurse_rad)
+	local Z_vector = 0
+	return X_vector, Y_vector, Z_vector
+ end
+ 
+ 
+-- Оптимальный угол ветра 
+function OptimizeAngleWind(Plane_curse, Wind_curse)
+	local X_plane, X_wind
+	local Y_plane, Y_wind
+	local Z_plane, Z_wind
+	local Angle_wind
+	X_plane, Y_plane, Z_plane = vector(Plane_curse)
+	X_wind, Y_wind, Z_wind = vector(Wind_curse)
+	local sinus_part = X_plane*X_wind + Y_plane*Y_wind
+	--local cosinus_part = X_plane*Z_wind - Z_plane*X_wind + Y_plane*Z_wind - Z_plane*Y_wind + X_plane*Y_wind - X_wind*Y_plane -- универсальная, но длинная
+	local cosinus_part = X_plane*Y_wind - X_wind*Y_plane
+	Angle_wind = math.atan2(cosinus_part, sinus_part)
+	return Angle_wind
 end
-print("Оптимальный угол ветра:      ",Angle_wind)
--- Угол сноса((57,3*C12)/C10)*SIN(K10)
-local Angle_wind_rad = math.rad(Angle_wind)
-local AS = -((57.3*Wind_speed)/Plane_speed)*math.sin(Angle_wind_rad)
-print("Угол сноса:", AS)
---print("Синус угла ветра:     ",math.sin(Angle_wind))
+	
+function DriftAngle(Plane_speed, Wind_speed)
+
+	local Angle_wind = (OptimizeAngleWind(Plane_curse, Wind_curse))
+	local AS = math.asin( (math.sin(Angle_wind)*Wind_speed)/Plane_speed)
+	--local AS = -((57.3*Wind_speed)/Plane_speed)*math.sin(Angle_wind_rad)
+	return Plane_curse+math.deg(AS)
+	
+end
 -- Путевой угол с поправкой на ветер
-print("В градусах:    ",Plane_curse+AS)
-print("В радианах:    ",math.rad(Plane_curse+AS))
+print("Оптимальный угол ветра:      ",math.deg(OptimizeAngleWind(Plane_curse, Wind_curse)))
+print("Новый курс:    ",DriftAngle(Plane_speed,Wind_speed) )
